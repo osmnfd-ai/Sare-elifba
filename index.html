@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sare'nin Elif-Ba Oyunu</title>
+<style>
+  :root {
+    --bg-top: #FFF8E7;
+    --bg-bottom: #E8F6FF;
+    --card: #FFFFFF;
+    --ink: #2D3142;
+    --muted: #6C758D;
+    --primary: #FF7A59;
+    --primary-dark: #E05A3A;
+    --secondary: #4D96FF;
+    --secondary-dark: #3076D9;
+    --accent: #FFD166;
+    --accent-dark: #E6B138;
+    --success: #38C172;
+    --success-dark: #259B56;
+    --success-bg: #E6FAF0;
+    --purple: #9B72CF;
+    --purple-dark: #7B4FB3;
+    --warn: #FF8C94;
+    --border: #EAECEF;
+    --shadow-lg: 0 12px 30px rgba(45, 49, 66, 0.09);
+    --shadow-btn: 0 6px 0 rgba(0, 0, 0, 0.12);
+    --radius-xl: 28px;
+    --radius-lg: 22px;
+    --radius-pill: 999px;
+    --font-ui: "Nunito", "Fredoka", "Arial Rounded MT Bold", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-ar: "Amiri", "Scheherazade New", "Traditional Arabic", "Geeza Pro", "Noto Naskh Arabic", "Arabic Typesetting", "Segoe UI", Tahoma, serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: var(--font-ui);
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 14px 28px;
+    position: relative;
+  }
+
+  /* Soft floating decorative bubbles */
+  .bg-deco {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .bg-deco span {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.25;
+  }
+  .bg-deco span:nth-child(1) { width: 120px; height: 120px; background: #FFD166; top: -20px; left: -30px; }
+  .bg-deco span:nth-child(2) { width: 90px; height: 90px; background: #FF7A59; top: 18%; right: -25px; }
+  .bg-deco span:nth-child(3) { width: 140px; height: 140px; background: #72EFDD; bottom: -40px; left: 10%; }
+  .bg-deco span:nth-child(4) { width: 80px; height: 80px; background: #9B72CF; bottom: 16%; right: 4%; }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Top header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    padding: 10px 16px;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 6px 18px rgba(45, 49, 66, 0.06);
+    border: 2px solid #FFFFFF;
+  }
+
+  .child-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #FF7A59, #FF9F68);
+    color: #fff;
+    padding: 6px 16px 6px 10px;
+    border-radius: var(--radius-pill);
+    font-weight: 800;
+    font-size: 1.05rem;
+    box-shadow: 0 4px 10px rgba(255, 122, 89, 0.3);
+  }
+  .child-badge .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.28);
+    display: grid;
+    place-items: center;
+    font-size: 1.1rem;
+  }
+
+  .star-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #FFF3CC;
+    color: #9A6700;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-weight: 800;
+    font-size: 1rem;
+    border: 2px solid #FFE28A;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sound-btn {
+    border: 2px solid #E2E8F0;
+    background: #fff;
+    color: var(--ink);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .sound-btn:active { transform: scale(0.92); }
+  .sound-btn.muted { opacity: 0.55; background: #F1F5F9; }
+
+  /* Level selector bar */
+  .level-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .level-btn {
+    position: relative;
+    border: 2px solid #FFFFFF;
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--ink);
+    border-radius: 18px;
+    padding: 10px 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 800;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    box-shadow: 0 4px 12px rgba(45, 49, 66, 0.06);
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .level-btn:active { transform: scale(0.95); }
+  .level-btn .lv-num {
+    font-size: 0.95rem;
+    line-height: 1.1;
+  }
+  .level-btn .lv-name {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .level-btn.active {
+    background: var(--secondary);
+    color: #fff;
+    border-color: var(--secondary-dark);
+    box-shadow: 0 5px 0 var(--secondary-dark);
+    transform: translateY(-2px);
+  }
+  .level-btn.active .lv-name { color: rgba(255,255,255,0.92); }
+  .level-btn .lv-check {
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    background: var(--success);
+    color: #fff;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    display: grid;
+    place-items: center;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+  }
+
+  /* Mode toggle */
+  .mode-switch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.7);
+    padding: 6px;
+    border-radius: var(--radius-pill);
+    border: 2px solid #fff;
+    box-shadow: 0 4px 12px rgba(45, 49, 66, 0.05);
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.92rem;
+    padding: 11px 8px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  }
+  .mode-btn:active { transform: scale(0.97); }
+  .mode-btn.active {
+    background: var(--purple);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(155, 114, 207, 0.35);
+  }
+
+  /* Progress row */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 4px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    border: 2px solid #fff;
+    box-shadow: inset 0 2px 5px rgba(45, 49, 66, 0.08);
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #FFD166, #FF9F68, #38C172);
+    border-radius: var(--radius-pill);
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .progress-label {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: rgba(255,255,255,0.85);
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+
+  /* Main stage card */
+  .stage {
+    background: var(--card);
+    border-radius: var(--radius-xl);
+    padding: 24px 20px 26px;
+    box-shadow: var(--shadow-lg);
+    border: 4px solid #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    min-height: 410px;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stage-hint {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--muted);
+    background: #F4F7FC;
+    padding: 7px 16px;
+    border-radius: var(--radius-pill);
+    text-align: center;
+  }
+
+  /* Big Arabic card (See & Say) */
+  .hero-card {
+    width: 100%;
+    max-width: 340px;
+    min-height: 220px;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(145deg, #FFFDF5 0%, #FFF4D6 100%);
+    border: 4px solid #FFE28A;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 16px;
+    position: relative;
+    box-shadow: 0 10px 24px rgba(230, 177, 56, 0.16);
+    transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  }
+  .hero-card.revealed {
+    background: linear-gradient(145deg, #F0FFF7 0%, #D9F9E6 100%);
+    border-color: var(--success);
+    animation: popCelebrate 0.55s ease;
+  }
+
+  .arabic-big {
+    font-family: var(--font-ar);
+    font-size: clamp(6.2rem, 23vw, 9.2rem);
+    line-height: 1.25;
+    color: #1F2937;
+    direction: rtl;
+    unicode-bidi: isolate;
+    text-align: center;
+  }
+  .arabic-big.combo {
+    font-size: clamp(4.2rem, 15vw, 6.2rem);
+    line-height: 1.45;
+  }
+
+  .reveal-name {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: var(--success-dark);
+    margin-top: 2px;
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+    transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal-name.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .badge-emoji {
+    position: absolute;
+    top: -12px;
+    right: -10px;
+    font-size: 2.1rem;
+    opacity: 0;
+    transform: scale(0.4) rotate(-18deg);
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hero-card.revealed .badge-emoji {
+    opacity: 1;
+    transform: scale(1) rotate(8deg);
+  }
+
+  /* Action buttons */
+  .btn-main {
+    width: 100%;
+    max-width: 380px;
+    border: none;
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    font-family: inherit;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #fff;
+    background: var(--primary);
+    box-shadow: 0 7px 0 var(--primary-dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+  }
+  .btn-main:active {
+    transform: translateY(4px);
+    box-shadow: 0 3px 0 var(--primary-dark);
+  }
+  .btn-main.green {
+    background: var(--success);
+    box-shadow: 0 7px 0 var(--success-dark);
+  }
+  .btn-main.green:active {
+    box-shadow: 0 3px 0 var(--success-dark);
+  }
+  .btn-main.blue {
+    background: var(--secondary);
+    box-shadow: 0 7px 0 var(--secondary-dark);
+  }
+  .btn-main.blue:active {
+    box-shadow: 0 3px 0 var(--secondary-dark);
+  }
+
+  .sub-actions {
+    width: 100%;
+    max-width: 380px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .btn-sub {
+    border: 2px solid #E2E8F0;
+    border-bottom-width: 5px;
+    background: #F8FAFC;
+    color: var(--ink);
+    border-radius: 18px;
+    padding: 14px 12px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .btn-sub:active {
+    transform: translateY(2px);
+    border-bottom-width: 3px;
+  }
+  .btn-sub.listen-accent {
+    background: #EEF5FF;
+    border-color: #BBD6FF;
+    color: #1D4ED8;
+  }
+
+  /* Listen & Find mode */
+  .listen-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+  .btn-play-target {
+    width: 100%;
+    max-width: 320px;
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 16px 24px;
+    font-family: inherit;
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(135deg, #4D96FF, #3B82F6);
+    box-shadow: 0 6px 0 var(--secondary-dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform 0.1s ease;
+  }
+  .btn-play-target:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--secondary-dark);
+  }
+  .btn-play-target.pulse {
+    animation: pulseRing 0.55s ease;
+  }
+
+  .choices-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    max-width: 440px;
+  }
+  .choice-card {
+    border: 4px solid #E5E9F2;
+    border-bottom-width: 8px;
+    background: #FFFFFF;
+    border-radius: 26px;
+    min-height: 140px;
+    padding: 12px 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+    box-shadow: 0 6px 14px rgba(45, 49, 66, 0.06);
+  }
+  .choice-card:active {
+    transform: scale(0.96);
+  }
+  .choice-card .arabic-choice {
+    font-family: var(--font-ar);
+    font-size: clamp(3.9rem, 13vw, 5.4rem);
+    line-height: 1.3;
+    color: #1F2937;
+    direction: rtl;
+    unicode-bidi: isolate;
+    pointer-events: none;
+  }
+  .choice-card .arabic-choice.combo {
+    font-size: clamp(2.6rem, 8.8vw, 3.8rem);
+    line-height: 1.45;
+  }
+  .choice-card.correct {
+    background: var(--success-bg);
+    border-color: var(--success);
+    animation: popCelebrate 0.45s ease;
+  }
+  .choice-card.wrong {
+    background: #FFF1F2;
+    border-color: var(--warn);
+    animation: gentleShake 0.42s ease;
+  }
+
+  /* Soft feedback text under listen grid */
+  .feedback-line {
+    min-height: 28px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--muted);
+    text-align: center;
+  }
+  .feedback-line.ok { color: var(--success-dark); }
+  .feedback-line.try { color: #D94862; }
+
+  /* Speak & Advance (microphone) mode */
+  .hero-card.listening {
+    background: linear-gradient(145deg, #F3F0FF 0%, #E5DEFF 100%);
+    border-color: var(--purple);
+    box-shadow: 0 10px 26px rgba(155, 114, 207, 0.24);
+  }
+  .hero-card.wrong {
+    background: #FFF1F2;
+    border-color: var(--warn);
+    animation: gentleShake 0.42s ease;
+  }
+  .heard-badge {
+    min-height: 30px;
+    margin-top: 4px;
+    padding: 4px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--purple-dark);
+    background: rgba(255, 255, 255, 0.78);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .heard-badge.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .heard-badge.ok {
+    color: var(--success-dark);
+    background: rgba(255, 255, 255, 0.9);
+  }
+  .btn-mic {
+    width: 100%;
+    max-width: 380px;
+    border: none;
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    font-family: inherit;
+    font-size: 1.22rem;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(135deg, #9B72CF, #7E57C2);
+    box-shadow: 0 7px 0 var(--purple-dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+  }
+  .btn-mic:active {
+    transform: translateY(4px);
+    box-shadow: 0 3px 0 var(--purple-dark);
+  }
+  .btn-mic.recording {
+    background: linear-gradient(135deg, #FF5E6C, #FF7A59);
+    box-shadow: 0 7px 0 #C93C4B;
+    animation: micPulse 1.1s ease-in-out infinite;
+  }
+  @keyframes micPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+
+  /* Summary / Celebration screen */
+  .summary-box {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 14px;
+    padding: 16px 8px;
+    flex: 1;
+  }
+  .summary-emoji {
+    font-size: 4.4rem;
+    animation: floatBounce 1.4s ease-in-out infinite;
+  }
+  .summary-title {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .summary-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.4rem;
+    font-weight: 900;
+    background: #FFF3CC;
+    color: #9A6700;
+    padding: 10px 22px;
+    border-radius: var(--radius-pill);
+    border: 3px solid #FFE28A;
+  }
+  .summary-text {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--muted);
+    max-width: 360px;
+    line-height: 1.45;
+  }
+
+  /* Confetti layer */
+  .confetti-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 50;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    top: -20px;
+    animation: confettiFall 1.5s linear forwards;
+  }
+
+  /* Keyframes */
+  @keyframes popCelebrate {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.07) rotate(-1.5deg); }
+    70% { transform: scale(0.98) rotate(1deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  @keyframes gentleShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    45% { transform: translateX(7px); }
+    70% { transform: translateX(-4px); }
+    88% { transform: translateX(3px); }
+  }
+  @keyframes pulseRing {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.045); }
+    100% { transform: scale(1); }
+  }
+  @keyframes floatBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+  }
+
+  /* Small phones tweak */
+  @media (max-width: 480px) {
+    body { padding: 10px 10px 22px; }
+    .stage { padding: 18px 14px 20px; min-height: 380px; }
+    .level-bar { gap: 5px; }
+    .level-btn { padding: 8px 3px; border-radius: 14px; }
+    .level-btn .lv-name { font-size: 0.65rem; }
+    .mode-btn { font-size: 0.76rem; padding: 10px 4px; gap: 3px; }
+    .choice-card { min-height: 122px; border-radius: 22px; }
+    .btn-main { font-size: 1.12rem; padding: 16px 16px; }
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="bg-deco" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <main class="app">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="child-badge" aria-label="Öğrenci adı: Sare">
+        <span class="avatar" aria-hidden="true">🌸</span>
+        <span>Sare</span>
+      </div>
+      <div class="topbar-right">
+        <div class="star-pill" title="Toplam yıldız">
+          <span aria-hidden="true">⭐</span>
+          <span id="totalStars">0</span>
+        </div>
+        <button class="sound-btn" id="muteBtn" type="button" aria-label="Sesi aç veya kapat" title="Ses">🔊</button>
+      </div>
+    </header>
+
+    <!-- Level bar -->
+    <nav class="level-bar" id="levelBar" aria-label="Seviye seçimi"></nav>
+
+    <!-- Mode toggle -->
+    <div class="mode-switch" role="tablist" aria-label="Oyun modu">
+      <button class="mode-btn active" id="modeSeeBtn" type="button" role="tab" aria-selected="true">
+        <span aria-hidden="true">👀</span>
+        <span>Gör ve Söyle</span>
+      </button>
+      <button class="mode-btn" id="modeListenBtn" type="button" role="tab" aria-selected="false">
+        <span aria-hidden="true">🎧</span>
+        <span>Dinle ve Bul</span>
+      </button>
+      <button class="mode-btn" id="modeSpeakBtn" type="button" role="tab" aria-selected="false">
+        <span aria-hidden="true">🎤</span>
+        <span>Söyle ve Geç</span>
+      </button>
+    </div>
+
+    <!-- Round progress -->
+    <div class="progress-wrap">
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">1 / 10</div>
+    </div>
+
+    <!-- Main interactive stage -->
+    <section class="stage" id="stage" aria-live="polite">
+      <!-- See & Say view -->
+      <div id="seeView" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:18px; flex:1; justify-content:space-between;">
+        <div class="stage-hint" id="seeHint">Seviye 1 • Tekli Harfler</div>
+
+        <div class="hero-card" id="heroCard">
+          <span class="badge-emoji" aria-hidden="true">🎉</span>
+          <div class="arabic-big" id="seeArabic" lang="ar">ا</div>
+          <div class="reveal-name" id="seeName">Elif</div>
+        </div>
+
+        <div style="width:100%; display:flex; flex-direction:column; align-items:center; gap:12px;">
+          <button class="btn-main" id="revealBtn" type="button">
+            <span aria-hidden="true">🗣️</span>
+            <span>Cevabı Söyle / Göster</span>
+          </button>
+          <div class="sub-actions">
+            <button class="btn-sub listen-accent" id="seeListenBtn" type="button">
+              <span aria-hidden="true">🔊</span>
+              <span>Tekrar Dinle</span>
+            </button>
+            <button class="btn-sub" id="seeNextBtn" type="button">
+              <span>Sonraki Soru</span>
+              <span aria-hidden="true">➡️</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Listen & Find view -->
+      <div id="listenView" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:16px; flex:1; justify-content:space-between;">
+        <div class="listen-header">
+          <div class="stage-hint" id="listenHint">Dinle ve doğru harfi bul!</div>
+          <button class="btn-play-target" id="listenPlayBtn" type="button">
+            <span aria-hidden="true">🔊</span>
+            <span>Tekrar Dinle</span>
+          </button>
+        </div>
+
+        <div class="choices-grid" id="choicesGrid"></div>
+
+        <div class="feedback-line" id="listenFeedback">&nbsp;</div>
+      </div>
+
+      <!-- Speak & Advance (Microphone) view -->
+      <div id="speakView" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:16px; flex:1; justify-content:space-between;">
+        <div class="stage-hint" id="speakHint">Seviye 1 • Harfi mikrofona söyle!</div>
+
+        <div class="hero-card" id="speakHeroCard">
+          <span class="badge-emoji" aria-hidden="true">🌟</span>
+          <div class="arabic-big" id="speakArabic" lang="ar">ا</div>
+          <div class="heard-badge" id="speakHeard">&nbsp;</div>
+        </div>
+
+        <div style="width:100%; display:flex; flex-direction:column; align-items:center; gap:10px;">
+          <button class="btn-mic" id="micBtn" type="button">
+            <span aria-hidden="true" id="micIcon">🎤</span>
+            <span id="micLabel">Mikrofona Söyle</span>
+          </button>
+          <div class="feedback-line" id="speakFeedback">&nbsp;</div>
+          <div class="sub-actions">
+            <button class="btn-sub listen-accent" id="speakHintBtn" type="button">
+              <span aria-hidden="true">🔊</span>
+              <span>İpucu Dinle</span>
+            </button>
+            <button class="btn-sub" id="speakNextBtn" type="button">
+              <span>Sonraki Soru</span>
+              <span aria-hidden="true">➡️</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary view -->
+      <div id="summaryView" class="hidden summary-box">
+        <div class="summary-emoji" id="summaryEmoji">🏆</div>
+        <h2 class="summary-title" id="summaryTitle">Aferin Sare!</h2>
+        <div class="summary-score" id="summaryScore">⭐ 10 / 10</div>
+        <p class="summary-text" id="summaryText">Harika başardın!</p>
+        <div style="width:100%; max-width:340px; display:flex; flex-direction:column; gap:10px; margin-top:6px;">
+          <button class="btn-main green" id="summaryPrimaryBtn" type="button">Sonraki Seviye ➡️</button>
+          <button class="btn-sub" id="summarySecondaryBtn" type="button" style="width:100%;">Tekrar Oyna 🔁</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  // === DATA ===
+  const ROUND_SIZE = 10;
+  const AUTO_NEXT_SEE_MS = 1800;
+  const AUTO_NEXT_LISTEN_MS = 1050;
+  const AUTO_NEXT_SPEAK_MS = 1350;
+  const STORAGE_KEY = 'sare_elifba_progress_v1';
+
+  // 28 basic Arabic letters
+  const LETTERS = [
+    { ch: 'ا', name: 'Elif',  speechTr: 'Elif', fetha: 'أَ', fethaName: 'E',   fethaTr: 'E',   kesra: 'إِ', kesraName: 'İ',   kesraTr: 'İ',   damme: 'أُ', dammeName: 'U',   dammeTr: 'U' },
+    { ch: 'ب', name: 'Be',    speechTr: 'Be',   fetha: 'بَ', fethaName: 'Be',  fethaTr: 'Be',  kesra: 'بِ', kesraName: 'Bi',  kesraTr: 'Bi',  damme: 'بُ', dammeName: 'Bu',  dammeTr: 'Bu' },
+    { ch: 'ت', name: 'Te',    speechTr: 'Te',   fetha: 'تَ', fethaName: 'Te',  fethaTr: 'Te',  kesra: 'تِ', kesraName: 'Ti',  kesraTr: 'Ti',  damme: 'تُ', dammeName: 'Tu',  dammeTr: 'Tu' },
+    { ch: 'ث', name: 'Se',    speechTr: 'Se',   fetha: 'ثَ', fethaName: 'Se',  fethaTr: 'Se',  kesra: 'ثِ', kesraName: 'Si',  kesraTr: 'Si',  damme: 'ثُ', dammeName: 'Su',  dammeTr: 'Su' },
+    { ch: 'ج', name: 'Cim',   speechTr: 'Cim',  fetha: 'جَ', fethaName: 'Ce',  fethaTr: 'Ce',  kesra: 'جِ', kesraName: 'Ci',  kesraTr: 'Ci',  damme: 'جُ', dammeName: 'Cu',  dammeTr: 'Cu' },
+    { ch: 'ح', name: 'Ha',    speechTr: 'Ha',   fetha: 'حَ', fethaName: 'Ha',  fethaTr: 'Ha',  kesra: 'حِ', kesraName: 'Hı',  kesraTr: 'Hı',  damme: 'حُ', dammeName: 'Hu',  dammeTr: 'Hu' },
+    { ch: 'خ', name: 'Hı',    speechTr: 'Hı',   fetha: 'خَ', fethaName: 'Ha',  fethaTr: 'Ha',  kesra: 'خِ', kesraName: 'Hı',  kesraTr: 'Hı',  damme: 'خُ', dammeName: 'Hu',  dammeTr: 'Hu' },
+    { ch: 'د', name: 'Dal',   speechTr: 'Dal',  fetha: 'دَ', fethaName: 'De',  fethaTr: 'De',  kesra: 'دِ', kesraName: 'Di',  kesraTr: 'Di',  damme: 'دُ', dammeName: 'Du',  dammeTr: 'Du' },
+    { ch: 'ذ', name: 'Zel',   speechTr: 'Zel',  fetha: 'ذَ', fethaName: 'Ze',  fethaTr: 'Ze',  kesra: 'ذِ', kesraName: 'Zi',  kesraTr: 'Zi',  damme: 'ذُ', dammeName: 'Zu',  dammeTr: 'Zu' },
+    { ch: 'ر', name: 'Ra',    speechTr: 'Ra',   fetha: 'رَ', fethaName: 'Ra',  fethaTr: 'Ra',  kesra: 'رِ', kesraName: 'Ri',  kesraTr: 'Ri',  damme: 'رُ', dammeName: 'Ru',  dammeTr: 'Ru' },
+    { ch: 'ز', name: 'Ze',    speechTr: 'Ze',   fetha: 'زَ', fethaName: 'Ze',  fethaTr: 'Ze',  kesra: 'زِ', kesraName: 'Zi',  kesraTr: 'Zi',  damme: 'زُ', dammeName: 'Zu',  dammeTr: 'Zu' },
+    { ch: 'س', name: 'Sin',   speechTr: 'Sin',  fetha: 'سَ', fethaName: 'Se',  fethaTr: 'Se',  kesra: 'سِ', kesraName: 'Si',  kesraTr: 'Si',  damme: 'سُ', dammeName: 'Su',  dammeTr: 'Su' },
+    { ch: 'ش', name: 'Şın',   speechTr: 'Şın',  fetha: 'شَ', fethaName: 'Şe',  fethaTr: 'Şe',  kesra: 'شِ', kesraName: 'Şi',  kesraTr: 'Şi',  damme: 'شُ', dammeName: 'Şu',  dammeTr: 'Şu' },
+    { ch: 'ص', name: 'Sad',   speechTr: 'Sad',  fetha: 'صَ', fethaName: 'Sa',  fethaTr: 'Sa',  kesra: 'صِ', kesraName: 'Sı',  kesraTr: 'Sı',  damme: 'صُ', dammeName: 'Su',  dammeTr: 'Su' },
+    { ch: 'ض', name: 'Dad',   speechTr: 'Dad',  fetha: 'ضَ', fethaName: 'Da',  fethaTr: 'Da',  kesra: 'ضِ', kesraName: 'Dı',  kesraTr: 'Dı',  damme: 'ضُ', dammeName: 'Du',  dammeTr: 'Du' },
+    { ch: 'ط', name: 'Tı',    speechTr: 'Tı',   fetha: 'طَ', fethaName: 'Ta',  fethaTr: 'Ta',  kesra: 'طِ', kesraName: 'Tı',  kesraTr: 'Tı',  damme: 'طُ', dammeName: 'Tu',  dammeTr: 'Tu' },
+    { ch: 'ظ', name: 'Zı',    speechTr: 'Zı',   fetha: 'ظَ', fethaName: 'Za',  fethaTr: 'Za',  kesra: 'ظِ', kesraName: 'Zı',  kesraTr: 'Zı',  damme: 'ظُ', dammeName: 'Zu',  dammeTr: 'Zu' },
+    { ch: 'ع', name: 'Ayn',   speechTr: 'Ayn',  fetha: 'عَ', fethaName: 'A',   fethaTr: 'A',   kesra: 'عِ', kesraName: 'İ',   kesraTr: 'İ',   damme: 'عُ', dammeName: 'U',   dammeTr: 'U' },
+    { ch: 'غ', name: 'Gayn',  speechTr: 'Gayn', fetha: 'غَ', fethaName: 'Ga',  fethaTr: 'Ga',  kesra: 'غِ', kesraName: 'Gı',  kesraTr: 'Gı',  damme: 'غُ', dammeName: 'Gu',  dammeTr: 'Gu' },
+    { ch: 'ف', name: 'Fe',    speechTr: 'Fe',   fetha: 'فَ', fethaName: 'Fe',  fethaTr: 'Fe',  kesra: 'فِ', kesraName: 'Fi',  kesraTr: 'Fi',  damme: 'فُ', dammeName: 'Fu',  dammeTr: 'Fu' },
+    { ch: 'ق', name: 'Kaf',   speechTr: 'Kaf',  fetha: 'قَ', fethaName: 'Ka',  fethaTr: 'Ka',  kesra: 'قِ', kesraName: 'Kı',  kesraTr: 'Kı',  damme: 'قُ', dammeName: 'Ku',  dammeTr: 'Ku' },
+    { ch: 'ك', name: 'Kef',   speechTr: 'Kef',  fetha: 'كَ', fethaName: 'Ke',  fethaTr: 'Ke',  kesra: 'كِ', kesraName: 'Ki',  kesraTr: 'Ki',  damme: 'كُ', dammeName: 'Ku',  dammeTr: 'Ku' },
+    { ch: 'ل', name: 'Lam',   speechTr: 'Lam',  fetha: 'لَ', fethaName: 'Le',  fethaTr: 'Le',  kesra: 'لِ', kesraName: 'Li',  kesraTr: 'Li',  damme: 'لُ', dammeName: 'Lu',  dammeTr: 'Lu' },
+    { ch: 'م', name: 'Mim',   speechTr: 'Mim',  fetha: 'مَ', fethaName: 'Me',  fethaTr: 'Me',  kesra: 'مِ', kesraName: 'Mi',  kesraTr: 'Mi',  damme: 'مُ', dammeName: 'Mu',  dammeTr: 'Mu' },
+    { ch: 'ن', name: 'Nun',   speechTr: 'Nun',  fetha: 'نَ', fethaName: 'Ne',  fethaTr: 'Ne',  kesra: 'نِ', kesraName: 'Ni',  kesraTr: 'Ni',  damme: 'نُ', dammeName: 'Nu',  dammeTr: 'Nu' },
+    { ch: 'و', name: 'Vav',   speechTr: 'Vav',  fetha: 'وَ', fethaName: 'Ve',  fethaTr: 'Ve',  kesra: 'وِ', kesraName: 'Vi',  kesraTr: 'Vi',  damme: 'وُ', dammeName: 'Vu',  dammeTr: 'Vu' },
+    { ch: 'ه', name: 'He',    speechTr: 'He',   fetha: 'هَ', fethaName: 'He',  fethaTr: 'He',  kesra: 'هِ', kesraName: 'Hi',  kesraTr: 'Hi',  damme: 'هُ', dammeName: 'Hu',  dammeTr: 'Hu' },
+    { ch: 'ي', name: 'Ye',    speechTr: 'Ye',   fetha: 'يَ', fethaName: 'Ye',  fethaTr: 'Ye',  kesra: 'يِ', kesraName: 'Yi',  kesraTr: 'Yi',  damme: 'يُ', dammeName: 'Yu',  dammeTr: 'Yu' }
+  ];
+
+  // Level 5: Two-letter combinations (üstünlü / kolay birleşen ikili bloklar)
+  const COMBOS = [
+    { ar: 'بَتَ', name: 'Be - Te',  speechTr: 'Be te',  speechAr: 'بَتَ' },
+    { ar: 'تَثَ', name: 'Te - Se',  speechTr: 'Te se',  speechAr: 'تَثَ' },
+    { ar: 'بَنَ', name: 'Be - Ne',  speechTr: 'Be ne',  speechAr: 'بَنَ' },
+    { ar: 'تَمَ', name: 'Te - Me',  speechTr: 'Te me',  speechAr: 'تَمَ' },
+    { ar: 'سَمَ', name: 'Se - Me',  speechTr: 'Se me',  speechAr: 'سَمَ' },
+    { ar: 'جَحَ', name: 'Ce - Ha',  speechTr: 'Ce ha',  speechAr: 'جَحَ' },
+    { ar: 'دَرَ', name: 'De - Ra',  speechTr: 'De ra',  speechAr: 'دَرَ' },
+    { ar: 'رَزَ', name: 'Ra - Ze',  speechTr: 'Ra ze',  speechAr: 'رَزَ' },
+    { ar: 'كَلَ', name: 'Ke - Le',  speechTr: 'Ke le',  speechAr: 'كَلَ' },
+    { ar: 'لَمَ', name: 'Le - Me',  speechTr: 'Le me',  speechAr: 'لَمَ' },
+    { ar: 'مَنَ', name: 'Me - Ne',  speechTr: 'Me ne',  speechAr: 'مَنَ' },
+    { ar: 'نَفَ', name: 'Ne - Fe',  speechTr: 'Ne fe',  speechAr: 'نَفَ' },
+    { ar: 'فَقَ', name: 'Fe - Ka',  speechTr: 'Fe ka',  speechAr: 'فَقَ' },
+    { ar: 'سَلَ', name: 'Se - Le',  speechTr: 'Se le',  speechAr: 'سَلَ' },
+    { ar: 'يَدَ', name: 'Ye - De',  speechTr: 'Ye de',  speechAr: 'يَدَ' },
+    { ar: 'وَلَ', name: 'Ve - Le',  speechTr: 'Ve le',  speechAr: 'وَلَ' },
+    { ar: 'بَصَ', name: 'Be - Sa',  speechTr: 'Be sa',  speechAr: 'بَصَ' },
+    { ar: 'نَظَ', name: 'Ne - Za',  speechTr: 'Ne za',  speechAr: 'نَظَ' }
+  ];
+
+  // For Listen & Find mode, avoid homophone confusions inside the 4 choices
+  const LEVELS = [
+    {
+      id: 1,
+      short: 'Harfler',
+      title: 'Seviye 1 • Tekli Harfler',
+      isCombo: false,
+      items: LETTERS.map(l => ({ id: '1_' + l.ch, ar: l.ch, name: l.name, speechTr: l.speechTr, speechAr: l.name }))
+    },
+    {
+      id: 2,
+      short: 'Üstün',
+      title: 'Seviye 2 • Üstün (Fetha)',
+      isCombo: false,
+      items: LETTERS.map(l => ({ id: '2_' + l.ch, ar: l.fetha, name: l.fethaName, speechTr: l.fethaTr, speechAr: l.fetha }))
+    },
+    {
+      id: 3,
+      short: 'Esre',
+      title: 'Seviye 3 • Esre (Kesra)',
+      isCombo: false,
+      items: LETTERS.map(l => ({ id: '3_' + l.ch, ar: l.kesra, name: l.kesraName, speechTr: l.kesraTr, speechAr: l.kesra }))
+    },
+    {
+      id: 4,
+      short: 'Ötre',
+      title: 'Seviye 4 • Ötre (Damme)',
+      isCombo: false,
+      items: LETTERS.map(l => ({ id: '4_' + l.ch, ar: l.damme, name: l.dammeName, speechTr: l.dammeTr, speechAr: l.damme }))
+    },
+    {
+      id: 5,
+      short: 'İkililer',
+      title: 'Seviye 5 • İkili Kombinasyonlar',
+      isCombo: true,
+      items: COMBOS.map((c, i) => ({ id: '5_' + i, ar: c.ar, name: c.name, speechTr: c.speechTr, speechAr: c.speechAr }))
+    }
+  ];
+
+  // === STATE & STORAGE ===
+  const defaultProgress = {
+    currentLevel: 1,
+    currentMode: 'see',
+    completedSee: {},
+    completedListen: {},
+    completedSpeak: {},
+    totalStars: 0,
+    muted: false
+  };
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...defaultProgress };
+      const parsed = JSON.parse(raw);
+      const validModes = ['see', 'listen', 'speak'];
+      return {
+        currentLevel: Math.min(5, Math.max(1, Number(parsed.currentLevel) || 1)),
+        currentMode: validModes.includes(parsed.currentMode) ? parsed.currentMode : 'see',
+        completedSee: parsed.completedSee && typeof parsed.completedSee === 'object' ? parsed.completedSee : {},
+        completedListen: parsed.completedListen && typeof parsed.completedListen === 'object' ? parsed.completedListen : {},
+        completedSpeak: parsed.completedSpeak && typeof parsed.completedSpeak === 'object' ? parsed.completedSpeak : {},
+        totalStars: Number(parsed.totalStars) || 0,
+        muted: Boolean(parsed.muted)
+      };
+    } catch (_) {
+      return { ...defaultProgress };
+    }
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        currentLevel: state.levelId,
+        currentMode: state.mode,
+        completedSee: state.completedSee,
+        completedListen: state.completedListen,
+        completedSpeak: state.completedSpeak,
+        totalStars: state.totalStars,
+        muted: state.muted
+      }));
+    } catch (_) {}
+  }
+
+  const saved = loadProgress();
+  const state = {
+    levelId: saved.currentLevel,
+    mode: saved.currentMode,
+    completedSee: saved.completedSee,
+    completedListen: saved.completedListen,
+    completedSpeak: saved.completedSpeak,
+    totalStars: saved.totalStars,
+    muted: saved.muted,
+    queue: [],
+    qIndex: 0,
+    firstTryCorrect: 0,
+    hadWrongOnCurrent: false,
+    revealed: false,
+    listenSolved: false,
+    speakSolved: false,
+    isRecording: false,
+    inSummary: false,
+    choices: [],
+    autoTimer: null
+  };
+
+  // === AUDIO ENGINE (Web Speech API + Web Audio API Fallback) ===
+  let audioCtx = null;
+  let availableVoices = [];
+
+  function refreshVoices() {
+    if ('speechSynthesis' in window) {
+      try {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      } catch (_) {
+        availableVoices = [];
+      }
+    }
+  }
+  refreshVoices();
+  if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+    window.speechSynthesis.onvoiceschanged = refreshVoices;
+  }
+
+  function getAudioCtx() {
+    if (state.muted) return null;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playTone(freq, startOffset, duration, type = 'sine', gainPeak = 0.14) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      const t = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + duration + 0.02);
+    } catch (_) {}
+  }
+
+  function playHappySound() {
+    playTone(523.25, 0.00, 0.16, 'triangle', 0.15); // C5
+    playTone(659.25, 0.09, 0.18, 'triangle', 0.15); // E5
+    playTone(783.99, 0.18, 0.28, 'triangle', 0.16); // G5
+  }
+
+  function playGentleWrongSound() {
+    playTone(290, 0.00, 0.14, 'sine', 0.12);
+    playTone(235, 0.11, 0.20, 'sine', 0.10);
+  }
+
+  function playFanfareSound() {
+    playTone(523.25, 0.00, 0.18, 'triangle', 0.15);
+    playTone(659.25, 0.11, 0.18, 'triangle', 0.15);
+    playTone(783.99, 0.22, 0.20, 'triangle', 0.16);
+    playTone(1046.5, 0.35, 0.45, 'triangle', 0.17);
+  }
+
+  function speakItem(item, { fallbackChime = true } = {}) {
+    if (state.muted || !item) return;
+    getAudioCtx();
+
+    if (!('speechSynthesis' in window)) {
+      if (fallbackChime) playTone(587.33, 0, 0.22, 'sine', 0.12);
+      return;
+    }
+
+    try {
+      refreshVoices();
+      const trVoice = availableVoices.find(v => /^tr(-|_)/i.test(v.lang));
+      const arVoice = availableVoices.find(v => /^ar(-|_)/i.test(v.lang));
+
+      window.speechSynthesis.cancel();
+
+      let text = item.speechTr;
+      let lang = 'tr-TR';
+      let voice = trVoice || null;
+
+      // For vowelized levels (2-4) and combos (5), Turkish phonetic names are crystal clear
+      // if a Turkish voice exists; if only Arabic voice exists, use Arabic script!
+      if (!trVoice && arVoice) {
+        text = state.levelId === 1 ? item.ar : item.speechAr;
+        lang = arVoice.lang || 'ar-SA';
+        voice = arVoice;
+      } else if (!trVoice && !arVoice) {
+        // Still try speechSynthesis with Turkish lang; play gentle chime alongside as backup
+        text = item.speechTr;
+        lang = 'tr-TR';
+        if (fallbackChime) playTone(587.33, 0, 0.18, 'sine', 0.09);
+      }
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      utter.rate = state.levelId === 5 ? 0.78 : 0.85;
+      utter.pitch = 1.08;
+      if (voice) utter.voice = voice;
+      utter.onerror = () => {
+        if (fallbackChime) playTone(587.33, 0, 0.20, 'sine', 0.11);
+      };
+      window.speechSynthesis.speak(utter);
+    } catch (_) {
+      if (fallbackChime) playTone(587.33, 0, 0.20, 'sine', 0.11);
+    }
+  }
+
+  // === MICROPHONE RECOGNITION (Web Speech API) ===
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  let recognition = null;
+
+  function stopRecognition() {
+    if (recognition) {
+      try { recognition.onresult = null; recognition.onerror = null; recognition.onend = null; recognition.stop(); } catch (_) {}
+      recognition = null;
+    }
+    state.isRecording = false;
+    if (elMicBtn) renderMicButton();
+    if (elSpeakHeroCard) elSpeakHeroCard.classList.remove('listening');
+  }
+
+  function normalizeTr(str) {
+    return String(str || '')
+      .toLocaleLowerCase('tr-TR')
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  // Friendly aliases for Turkish pronunciation of Arabic letters (child speech tolerant)
+  const LETTER_ALIASES = {
+    'elif': ['elif', 'alif', 'eliff', 'elip', 'elif harfi', 'a'],
+    'be': ['be', 'b', 'bee', 'ba', 'beh', 'bey'],
+    'te': ['te', 't', 'tee', 'ta', 'teh', 'tey'],
+    'se': ['se', 's', 'see', 'sa', 'seh', 'sey', 'sın', 'sin'],
+    'cim': ['cim', 'cin', 'cem', 'jim', 'c', 'ce', 'kim'],
+    'ha': ['ha', 'h', 'haa', 'hı', 'ah', 'he'],
+    'hı': ['hı', 'hi', 'ha', 'he', 'h'],
+    'dal': ['dal', 'del', 'da', 'd', 'dar'],
+    'zel': ['zel', 'z', 'ze', 'zal', 'sel'],
+    'ra': ['ra', 'r', 'raa', 're', 'la'],
+    'ze': ['ze', 'z', 'za', 'zee', 'zel'],
+    'sin': ['sin', 'sen', 'si', 'se', 's', 'şın'],
+    'şın': ['şın', 'şin', 'ş', 'shin', 'şa', 'şe'],
+    'sad': ['sad', 'sat', 'sa', 's', 'saad'],
+    'dad': ['dad', 'dat', 'da', 'd', 'daad'],
+    'tı': ['tı', 'ti', 'ta', 't', 'te'],
+    'zı': ['zı', 'zi', 'za', 'z', 'ze'],
+    'ayn': ['ayn', 'ayın', 'ay', 'a', 'aynı', 'an'],
+    'gayn': ['gayn', 'gayın', 'ga', 'g', 'kayın'],
+    'fe': ['fe', 'f', 'fee', 'fa', 'feh', 'fey'],
+    'kaf': ['kaf', 'k', 'ka', 'kah', 'gaf'],
+    'kef': ['kef', 'ke', 'k', 'kay'],
+    'lam': ['lam', 'l', 'la', 'lem', 'ram'],
+    'mim': ['mim', 'm', 'me', 'min', 'mi'],
+    'nun': ['nun', 'n', 'nu', 'nün', 'mun'],
+    'vav': ['vav', 'v', 'va', 'vaf', 'wav'],
+    'he': ['he', 'h', 'ha', 'hee', 'eh'],
+    'ye': ['ye', 'y', 'ya', 'yee', 'yeh']
+  };
+
+  function isSpeechMatch(transcripts, item) {
+    const targetNorm = normalizeTr(item.name);
+    const targetCompact = targetNorm.replace(/\s+/g, '');
+    const levelId = state.levelId;
+
+    const accepted = new Set([targetNorm, targetCompact]);
+    if (levelId === 1) {
+      const list = LETTER_ALIASES[targetNorm] || [];
+      list.forEach(a => accepted.add(normalizeTr(a)));
+    } else if (levelId >= 2 && levelId <= 4) {
+      // Vowelized single syllables like 'be', 'bi', 'bu', 'e', 'i', 'u'
+      accepted.add(normalizeTr(item.speechTr));
+      if (targetNorm === 'e') ['e', 'a', 'eh', 'elif'].forEach(x => accepted.add(x));
+      if (targetNorm === 'i' || targetNorm === 'İ'.toLocaleLowerCase('tr-TR')) ['i', 'ı', 'yi', 'ii'].forEach(x => accepted.add(x));
+      if (targetNorm === 'u') ['u', 'ü', 'oo', 'uh'].forEach(x => accepted.add(x));
+      if (targetNorm === 'a') ['a', 'aa', 'e', 'ay'].forEach(x => accepted.add(x));
+      // Also allow 1-letter Turkish alphabet name if speech API converts 'be' -> 'b'
+      if (targetNorm.length === 2 && ['be','te','se','ce','de','ze','re','fe','ke','le','me','ne','ve','he','ye'].includes(targetNorm)) {
+        accepted.add(targetNorm[0]);
+      }
+      if (targetNorm.length === 2 && targetNorm.endsWith('ı')) {
+        accepted.add(targetNorm[0] + 'i');
+      }
+    } else if (levelId === 5) {
+      // Combinations like 'be - te' -> 'be te' or 'bete'
+      const parts = targetNorm.split(' ').filter(Boolean);
+      accepted.add(parts.join(' '));
+      accepted.add(parts.join(''));
+    }
+
+    for (const raw of transcripts) {
+      const norm = normalizeTr(raw);
+      const compact = norm.replace(/\s+/g, '');
+      if (!norm) continue;
+      if (accepted.has(norm) || accepted.has(compact)) return true;
+      // Word-boundary check for short phrases like "bu be" or "elif dedim"
+      const words = norm.split(' ');
+      if (levelId !== 5) {
+        if (words.some(w => accepted.has(w))) return true;
+      } else {
+        const parts = targetNorm.split(' ').filter(Boolean);
+        if (parts.length === 2 && compact.includes(parts[0]) && compact.includes(parts[1])) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function startSpeakRecognition() {
+    if (state.inSummary || state.speakSolved || state.mode !== 'speak') return;
+    if (state.isRecording) {
+      stopRecognition();
+      elSpeakFeedback.className = 'feedback-line';
+      elSpeakFeedback.textContent = 'Tekrar denemek için mikrofona basabilirsin!';
+      return;
+    }
+
+    if (!SpeechRec) {
+      elSpeakFeedback.className = 'feedback-line try';
+      elSpeakFeedback.textContent = 'Bu tarayıcı mikrofonla dinlemeyi desteklemiyor. Chrome veya Safari ile dene!';
+      return;
+    }
+
+    const item = state.queue[state.qIndex];
+    stopRecognition();
+    getAudioCtx();
+
+    try {
+      recognition = new SpeechRec();
+      recognition.lang = 'tr-TR';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 5;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        state.isRecording = true;
+        elSpeakHeroCard.classList.remove('wrong');
+        elSpeakHeroCard.classList.add('listening');
+        elSpeakHeard.className = 'heard-badge';
+        elSpeakHeard.innerHTML = '&nbsp;';
+        elSpeakFeedback.className = 'feedback-line';
+        elSpeakFeedback.textContent = 'Seni dinliyorum Sare... 👂';
+        renderMicButton();
+      };
+
+      recognition.onresult = (event) => {
+        const res = event.results && event.results[0];
+        if (!res) return;
+        const transcripts = [];
+        for (let i = 0; i < res.length; i++) {
+          if (res[i] && res[i].transcript) transcripts.push(res[i].transcript);
+        }
+        const best = (transcripts[0] || '').trim();
+        stopRecognition();
+
+        if (isSpeechMatch(transcripts, item)) {
+          state.speakSolved = true;
+          if (!state.hadWrongOnCurrent) {
+            state.firstTryCorrect += 1;
+          }
+          elSpeakHeroCard.classList.remove('wrong', 'listening');
+          elSpeakHeroCard.classList.add('revealed');
+          elSpeakHeard.className = 'heard-badge show ok';
+          elSpeakHeard.textContent = `✓ "${item.name}"`;
+          elSpeakFeedback.className = 'feedback-line ok';
+          elSpeakFeedback.textContent = 'Aferin Sare! Çok güzel söyledin 🌟';
+          playHappySound();
+          burstConfetti(18);
+          clearAutoTimer();
+          state.autoTimer = setTimeout(() => {
+            if (!state.inSummary && state.mode === 'speak') {
+              goToNextQuestion();
+            }
+          }, AUTO_NEXT_SPEAK_MS);
+        } else {
+          state.hadWrongOnCurrent = true;
+          elSpeakHeroCard.classList.remove('wrong', 'listening');
+          void elSpeakHeroCard.offsetWidth;
+          elSpeakHeroCard.classList.add('wrong');
+          elSpeakHeard.className = 'heard-badge show';
+          elSpeakHeard.textContent = best ? `Duyulan: "${best}"` : 'Tekrar dener misin?';
+          elSpeakFeedback.className = 'feedback-line try';
+          elSpeakFeedback.textContent = 'Çok yaklaştın! Tekrar mikrofona söyle 💛';
+          playGentleWrongSound();
+        }
+      };
+
+      recognition.onerror = (event) => {
+        stopRecognition();
+        const code = event && event.error;
+        elSpeakFeedback.className = 'feedback-line try';
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          elSpeakFeedback.textContent = 'Mikrofon izni kapalı görünüyor. Tarayıcı ayarlarından izin ver!';
+        } else if (code === 'no-speech') {
+          elSpeakFeedback.textContent = 'Ses duyamadım, biraz daha sesli söyler misin?';
+        } else {
+          elSpeakFeedback.textContent = 'Bir sorun oldu, tekrar mikrofona basıp dene!';
+        }
+      };
+
+      recognition.onend = () => {
+        if (state.isRecording) {
+          state.isRecording = false;
+          renderMicButton();
+          elSpeakHeroCard.classList.remove('listening');
+        }
+      };
+
+      recognition.start();
+    } catch (_) {
+      stopRecognition();
+      elSpeakFeedback.className = 'feedback-line try';
+      elSpeakFeedback.textContent = 'Mikrofon başlatılamadı, lütfen tekrar dene.';
+    }
+  }
+
+  // === CONFETTI ===
+  const confettiColors = ['#FF7A59', '#FFD166', '#38C172', '#4D96FF', '#9B72CF', '#FF85A1'];
+  function burstConfetti(count = 22) {
+    const layer = document.getElementById('confettiLayer');
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = (Math.random() * 100) + '%';
+      piece.style.background = confettiColors[i % confettiColors.length];
+      piece.style.width = (8 + Math.random() * 8) + 'px';
+      piece.style.height = (8 + Math.random() * 10) + 'px';
+      piece.style.borderRadius = Math.random() > 0.45 ? '50%' : '3px';
+      piece.style.animationDuration = (1.1 + Math.random() * 0.9) + 's';
+      piece.style.animationDelay = (Math.random() * 0.18) + 's';
+      layer.appendChild(piece);
+      setTimeout(() => piece.remove(), 2200);
+    }
+  }
+
+  // === HELPERS ===
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function clearAutoTimer() {
+    if (state.autoTimer) {
+      clearTimeout(state.autoTimer);
+      state.autoTimer = null;
+    }
+  }
+
+  function getLevel() {
+    return LEVELS.find(l => l.id === state.levelId) || LEVELS[0];
+  }
+
+  function buildQueue(level) {
+    return shuffle(level.items).slice(0, ROUND_SIZE);
+  }
+
+  function buildChoices(level, target) {
+    // Avoid picking distractors with the exact same pronunciation name in Turkish
+    const usedNames = new Set([target.name.toLowerCase()]);
+    const pool = shuffle(level.items.filter(x => x.id !== target.id));
+    const distractors = [];
+    for (const candidate of pool) {
+      const n = candidate.name.toLowerCase();
+      if (!usedNames.has(n)) {
+        usedNames.add(n);
+        distractors.push(candidate);
+        if (distractors.length === 3) break;
+      }
+    }
+    // Fallback if ever short
+    if (distractors.length < 3) {
+      for (const candidate of pool) {
+        if (!distractors.some(d => d.id === candidate.id)) {
+          distractors.push(candidate);
+          if (distractors.length === 3) break;
+        }
+      }
+    }
+    return shuffle([target, ...distractors]);
+  }
+
+  // === DOM REFS ===
+  const elTotalStars = document.getElementById('totalStars');
+  const elMuteBtn = document.getElementById('muteBtn');
+  const elLevelBar = document.getElementById('levelBar');
+  const elModeSee = document.getElementById('modeSeeBtn');
+  const elModeListen = document.getElementById('modeListenBtn');
+  const elModeSpeak = document.getElementById('modeSpeakBtn');
+  const elProgressFill = document.getElementById('progressFill');
+  const elProgressLabel = document.getElementById('progressLabel');
+
+  const elSeeView = document.getElementById('seeView');
+  const elSeeHint = document.getElementById('seeHint');
+  const elHeroCard = document.getElementById('heroCard');
+  const elSeeArabic = document.getElementById('seeArabic');
+  const elSeeName = document.getElementById('seeName');
+  const elRevealBtn = document.getElementById('revealBtn');
+  const elSeeListenBtn = document.getElementById('seeListenBtn');
+  const elSeeNextBtn = document.getElementById('seeNextBtn');
+
+  const elListenView = document.getElementById('listenView');
+  const elListenHint = document.getElementById('listenHint');
+  const elListenPlayBtn = document.getElementById('listenPlayBtn');
+  const elChoicesGrid = document.getElementById('choicesGrid');
+  const elListenFeedback = document.getElementById('listenFeedback');
+
+  const elSpeakView = document.getElementById('speakView');
+  const elSpeakHint = document.getElementById('speakHint');
+  const elSpeakHeroCard = document.getElementById('speakHeroCard');
+  const elSpeakArabic = document.getElementById('speakArabic');
+  const elSpeakHeard = document.getElementById('speakHeard');
+  const elMicBtn = document.getElementById('micBtn');
+  const elMicIcon = document.getElementById('micIcon');
+  const elMicLabel = document.getElementById('micLabel');
+  const elSpeakFeedback = document.getElementById('speakFeedback');
+  const elSpeakHintBtn = document.getElementById('speakHintBtn');
+  const elSpeakNextBtn = document.getElementById('speakNextBtn');
+
+  const elSummaryView = document.getElementById('summaryView');
+  const elSummaryEmoji = document.getElementById('summaryEmoji');
+  const elSummaryTitle = document.getElementById('summaryTitle');
+  const elSummaryScore = document.getElementById('summaryScore');
+  const elSummaryText = document.getElementById('summaryText');
+  const elSummaryPrimary = document.getElementById('summaryPrimaryBtn');
+  const elSummarySecondary = document.getElementById('summarySecondaryBtn');
+
+  // === RENDERING ===
+  function renderTopBar() {
+    elTotalStars.textContent = String(state.totalStars);
+    elMuteBtn.textContent = state.muted ? '🔇' : '🔊';
+    elMuteBtn.classList.toggle('muted', state.muted);
+  }
+
+  function renderLevelBar() {
+    elLevelBar.innerHTML = '';
+    LEVELS.forEach(lv => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'level-btn' + (lv.id === state.levelId ? ' active' : '');
+      const done = state.mode === 'see'
+        ? state.completedSee[lv.id]
+        : (state.mode === 'listen' ? state.completedListen[lv.id] : state.completedSpeak[lv.id]);
+      btn.innerHTML = `
+        ${done ? '<span class="lv-check" aria-label="Tamamlandı">✓</span>' : ''}
+        <span class="lv-num">${lv.id}.</span>
+        <span class="lv-name">${lv.short}</span>
+      `;
+      btn.addEventListener('click', () => {
+        if (state.levelId === lv.id && !state.inSummary) return;
+        state.levelId = lv.id;
+        saveProgress();
+        startRound(true);
+      });
+      elLevelBar.appendChild(btn);
+    });
+  }
+
+  function renderModeSwitch() {
+    const isSee = state.mode === 'see';
+    const isListen = state.mode === 'listen';
+    const isSpeak = state.mode === 'speak';
+    elModeSee.classList.toggle('active', isSee);
+    elModeSee.setAttribute('aria-selected', String(isSee));
+    elModeListen.classList.toggle('active', isListen);
+    elModeListen.setAttribute('aria-selected', String(isListen));
+    elModeSpeak.classList.toggle('active', isSpeak);
+    elModeSpeak.setAttribute('aria-selected', String(isSpeak));
+  }
+
+  function renderProgress() {
+    const shown = state.inSummary ? ROUND_SIZE : Math.min(state.qIndex + 1, ROUND_SIZE);
+    const completedCount = state.inSummary ? ROUND_SIZE : state.qIndex;
+    const pct = Math.round((completedCount / ROUND_SIZE) * 100);
+    elProgressFill.style.width = pct + '%';
+    elProgressLabel.textContent = `${shown} / ${ROUND_SIZE}`;
+  }
+
+  function renderSeeQuestion() {
+    const level = getLevel();
+    const item = state.queue[state.qIndex];
+    elSeeView.classList.remove('hidden');
+    elListenView.classList.add('hidden');
+    elSpeakView.classList.add('hidden');
+    elSummaryView.classList.add('hidden');
+
+    elSeeHint.textContent = level.title;
+    elSeeArabic.textContent = item.ar;
+    elSeeArabic.classList.toggle('combo', level.isCombo);
+    elSeeName.textContent = item.name;
+    elSeeName.classList.toggle('show', state.revealed);
+    elHeroCard.classList.toggle('revealed', state.revealed);
+  }
+
+  function renderListenQuestion() {
+    const level = getLevel();
+    const target = state.queue[state.qIndex];
+    elSeeView.classList.add('hidden');
+    elListenView.classList.remove('hidden');
+    elSpeakView.classList.add('hidden');
+    elSummaryView.classList.add('hidden');
+
+    elListenHint.textContent = `${level.title} • Dinle ve bul!`;
+    elListenFeedback.className = 'feedback-line';
+    elListenFeedback.innerHTML = '&nbsp;';
+
+    elChoicesGrid.innerHTML = '';
+    state.choices.forEach(choice => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'choice-card';
+      card.setAttribute('aria-label', 'Harf seçeneği');
+      // CRITICAL: NO text/name on card, ONLY Arabic letter/combo!
+      card.innerHTML = `<span class="arabic-choice ${level.isCombo ? 'combo' : ''}" lang="ar">${choice.ar}</span>`;
+      card.addEventListener('click', () => handleListenChoice(card, choice, target));
+      elChoicesGrid.appendChild(card);
+    });
+  }
+
+  function renderMicButton() {
+    if (state.isRecording) {
+      elMicBtn.classList.add('recording');
+      elMicIcon.textContent = '⏹️';
+      elMicLabel.textContent = 'Dinliyorum...';
+    } else {
+      elMicBtn.classList.remove('recording');
+      elMicIcon.textContent = '🎤';
+      elMicLabel.textContent = 'Mikrofona Söyle';
+    }
+  }
+
+  function renderSpeakQuestion() {
+    const level = getLevel();
+    const item = state.queue[state.qIndex];
+    elSeeView.classList.add('hidden');
+    elListenView.classList.add('hidden');
+    elSpeakView.classList.remove('hidden');
+    elSummaryView.classList.add('hidden');
+
+    elSpeakHint.textContent = `${level.title} • Harfi mikrofona söyle!`;
+    elSpeakArabic.textContent = item.ar;
+    elSpeakArabic.classList.toggle('combo', level.isCombo);
+    elSpeakHeroCard.classList.remove('wrong', 'revealed', 'listening');
+    if (state.speakSolved) {
+      elSpeakHeroCard.classList.add('revealed');
+    } else if (state.isRecording) {
+      elSpeakHeroCard.classList.add('listening');
+    }
+    elSpeakHeard.className = 'heard-badge';
+    elSpeakHeard.innerHTML = '&nbsp;';
+    elSpeakFeedback.className = 'feedback-line';
+    elSpeakFeedback.textContent = 'Mikrofona basıp harfin adını söyle!';
+    renderMicButton();
+  }
+
+  function renderSummary() {
+    const level = getLevel();
+    elSeeView.classList.add('hidden');
+    elListenView.classList.add('hidden');
+    elSpeakView.classList.add('hidden');
+    elSummaryView.classList.remove('hidden');
+
+    const isSee = state.mode === 'see';
+    const isSpeak = state.mode === 'speak';
+    const passed = (isSee || isSpeak) ? true : state.firstTryCorrect === ROUND_SIZE;
+    const hasNext = state.levelId < 5;
+
+    if (passed) {
+      elSummaryEmoji.textContent = hasNext ? '🎉' : '👑';
+      elSummaryTitle.textContent = hasNext ? 'Aferin Sare!' : 'Tebrikler Şampiyon Sare!';
+      elSummaryScore.textContent = isSee
+        ? '⭐ 10 / 10 Tamamlandı'
+        : `⭐ ${state.firstTryCorrect} / ${ROUND_SIZE}`;
+      elSummaryText.textContent = hasNext
+        ? `${level.title} bitti! Şimdi bir sonraki seviyeye geçebilirsin.`
+        : 'Tüm seviyeleri harika tamamladın! İstediğin seviyeyi tekrar oynayabilirsin.';
+
+      if (hasNext) {
+        elSummaryPrimary.textContent = `Seviye ${state.levelId + 1}'e Geç ➡️`;
+        elSummaryPrimary.className = 'btn-main green';
+        elSummaryPrimary.onclick = () => {
+          state.levelId += 1;
+          saveProgress();
+          startRound(true);
+        };
+      } else {
+        elSummaryPrimary.textContent = '1. Seviyeden Tekrar Başla 🌟';
+        elSummaryPrimary.className = 'btn-main blue';
+        elSummaryPrimary.onclick = () => {
+          state.levelId = 1;
+          saveProgress();
+          startRound(true);
+        };
+      }
+      elSummarySecondary.textContent = 'Bu Seviyeyi Tekrar Oyna 🔁';
+      elSummarySecondary.onclick = () => startRound(true);
+    } else {
+      elSummaryEmoji.textContent = '💪';
+      elSummaryTitle.textContent = 'Çok Yaklaştın Sare!';
+      elSummaryScore.textContent = `⭐ ${state.firstTryCorrect} / ${ROUND_SIZE}`;
+      elSummaryText.textContent = '10 sorunun hepsini tek seferde bilirsen yeni seviyeye geçersin. Hadi tekrar dene!';
+      elSummaryPrimary.textContent = 'Tekrar Dene 🔁';
+      elSummaryPrimary.className = 'btn-main';
+      elSummaryPrimary.onclick = () => startRound(true);
+
+      elSummarySecondary.textContent = 'Gör ve Söyle ile Çalış 👀';
+      elSummarySecondary.onclick = () => {
+        state.mode = 'see';
+        saveProgress();
+        startRound(true);
+      };
+    }
+  }
+
+  function renderAll() {
+    renderTopBar();
+    renderLevelBar();
+    renderModeSwitch();
+    renderProgress();
+    if (state.inSummary) {
+      renderSummary();
+    } else if (state.mode === 'see') {
+      renderSeeQuestion();
+    } else if (state.mode === 'listen') {
+      renderListenQuestion();
+    } else {
+      renderSpeakQuestion();
+    }
+  }
+
+  // === GAME FLOW ===
+  function startRound(autoSpeak = false) {
+    clearAutoTimer();
+    stopRecognition();
+    const level = getLevel();
+    state.queue = buildQueue(level);
+    state.qIndex = 0;
+    state.firstTryCorrect = 0;
+    state.hadWrongOnCurrent = false;
+    state.revealed = false;
+    state.listenSolved = false;
+    state.speakSolved = false;
+    state.inSummary = false;
+    if (state.mode === 'listen') {
+      state.choices = buildChoices(level, state.queue[0]);
+    }
+    renderAll();
+
+    if (state.mode === 'listen' && autoSpeak) {
+      setTimeout(() => {
+        if (!state.inSummary && state.mode === 'listen') {
+          speakItem(state.queue[state.qIndex]);
+        }
+      }, 220);
+    }
+  }
+
+  function goToNextQuestion() {
+    clearAutoTimer();
+    stopRecognition();
+    if (state.qIndex + 1 >= ROUND_SIZE) {
+      finishRound();
+      return;
+    }
+    state.qIndex += 1;
+    state.revealed = false;
+    state.listenSolved = false;
+    state.speakSolved = false;
+    state.hadWrongOnCurrent = false;
+    if (state.mode === 'listen') {
+      state.choices = buildChoices(getLevel(), state.queue[state.qIndex]);
+    }
+    renderAll();
+
+    if (state.mode === 'listen') {
+      setTimeout(() => {
+        if (!state.inSummary && state.mode === 'listen') {
+          speakItem(state.queue[state.qIndex]);
+        }
+      }, 220);
+    }
+  }
+
+  function finishRound() {
+    clearAutoTimer();
+    stopRecognition();
+    state.inSummary = true;
+    if (state.mode === 'see') {
+      state.completedSee[state.levelId] = true;
+      state.totalStars += 10;
+      playFanfareSound();
+      burstConfetti(36);
+    } else if (state.mode === 'speak') {
+      state.completedSpeak[state.levelId] = true;
+      state.totalStars += state.firstTryCorrect;
+      playFanfareSound();
+      burstConfetti(38);
+    } else {
+      state.totalStars += state.firstTryCorrect;
+      if (state.firstTryCorrect === ROUND_SIZE) {
+        state.completedListen[state.levelId] = true;
+        playFanfareSound();
+        burstConfetti(42);
+      } else {
+        playHappySound();
+      }
+    }
+    saveProgress();
+    renderAll();
+  }
+
+  // === HANDLERS ===
+  function handleReveal() {
+    const item = state.queue[state.qIndex];
+    if (!item || state.inSummary) return;
+
+    // Speak aloud every time button is pressed (never lock the button!)
+    speakItem(item);
+
+    if (!state.revealed) {
+      state.revealed = true;
+      elHeroCard.classList.add('revealed');
+      elSeeName.classList.add('show');
+      playHappySound();
+      burstConfetti(18);
+      clearAutoTimer();
+      state.autoTimer = setTimeout(() => {
+        if (!state.inSummary && state.mode === 'see') {
+          goToNextQuestion();
+        }
+      }, AUTO_NEXT_SEE_MS);
+    }
+  }
+
+  function handleListenChoice(cardEl, chosen, target) {
+    if (state.inSummary || state.listenSolved) return;
+
+    // CRITICAL: Do NOT speak the tapped card's name so child cannot cheat!
+    if (chosen.id === target.id) {
+      state.listenSolved = true;
+      if (!state.hadWrongOnCurrent) {
+        state.firstTryCorrect += 1;
+      }
+      cardEl.classList.remove('wrong');
+      cardEl.classList.add('correct');
+      elListenFeedback.className = 'feedback-line ok';
+      elListenFeedback.textContent = 'Harika Sare! Doğru buldun 🌟';
+      playHappySound();
+      burstConfetti(16);
+      clearAutoTimer();
+      state.autoTimer = setTimeout(() => {
+        if (!state.inSummary && state.mode === 'listen') {
+          goToNextQuestion();
+        }
+      }, AUTO_NEXT_LISTEN_MS);
+    } else {
+      state.hadWrongOnCurrent = true;
+      // Re-trigger gentle shake cleanly
+      cardEl.classList.remove('wrong');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('wrong');
+      elListenFeedback.className = 'feedback-line try';
+      elListenFeedback.textContent = 'Bir daha dene, yapabilirsin! 💛';
+      playGentleWrongSound();
+    }
+  }
+
+  // Event listeners
+  elMuteBtn.addEventListener('click', () => {
+    state.muted = !state.muted;
+    if (state.muted && 'speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    saveProgress();
+    renderTopBar();
+  });
+
+  elModeSee.addEventListener('click', () => {
+    if (state.mode === 'see' && !state.inSummary) return;
+    state.mode = 'see';
+    saveProgress();
+    startRound(false);
+  });
+
+  elModeListen.addEventListener('click', () => {
+    if (state.mode === 'listen' && !state.inSummary) return;
+    state.mode = 'listen';
+    saveProgress();
+    startRound(true);
+  });
+
+  elModeSpeak.addEventListener('click', () => {
+    if (state.mode === 'speak' && !state.inSummary) return;
+    state.mode = 'speak';
+    saveProgress();
+    startRound(false);
+  });
+
+  elMicBtn.addEventListener('click', startSpeakRecognition);
+
+  elSpeakHintBtn.addEventListener('click', () => {
+    const item = state.queue[state.qIndex];
+    speakItem(item);
+  });
+
+  elSpeakNextBtn.addEventListener('click', () => {
+    goToNextQuestion();
+  });
+
+  elRevealBtn.addEventListener('click', handleReveal);
+
+  elSeeListenBtn.addEventListener('click', () => {
+    const item = state.queue[state.qIndex];
+    speakItem(item);
+  });
+
+  elSeeNextBtn.addEventListener('click', () => {
+    goToNextQuestion();
+  });
+
+  elListenPlayBtn.addEventListener('click', () => {
+    const item = state.queue[state.qIndex];
+    elListenPlayBtn.classList.remove('pulse');
+    void elListenPlayBtn.offsetWidth;
+    elListenPlayBtn.classList.add('pulse');
+    speakItem(item);
+  });
+
+  // Boot app
+  startRound(false);
+})();
+</script>
+</body>
+</html>
